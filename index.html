@@ -1,0 +1,207 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <base target="_top">
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Gimnasio Asturiano - Registro</title>
+  <style>
+    :root {
+      --azul-astur: #002B5C;
+      --oro-astur: #E5A93C;
+      --gris-fondo: #F4F6F9;
+    }
+    
+    body {
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      background-color: var(--gris-fondo);
+      margin: 0;
+      padding: 0;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      min-height: 100vh;
+    }
+    
+    .container {
+      background-color: #ffffff;
+      width: 100%;
+      max-width: 450px;
+      padding: 30px;
+      border-radius: 12px;
+      box-shadow: 0 8px 24px rgba(0,0,0,0.15);
+      border-top: 8px solid var(--azul-astur);
+    }
+    
+    .header {
+      text-align: center;
+      margin-bottom: 25px;
+    }
+    
+    .header h1 {
+      color: var(--azul-astur);
+      margin: 5px 0;
+      font-size: 24px;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+    }
+    
+    .header p {
+      color: #666;
+      font-size: 14px;
+      margin: 0;
+    }
+    
+    .divider {
+      height: 3px;
+      background-color: var(--oro-astur);
+      width: 60px;
+      margin: 10px auto 20px auto;
+      border-radius: 2px;
+    }
+    
+    .form-group {
+      margin-bottom: 20px;
+    }
+    
+    label {
+      display: block;
+      margin-bottom: 6px;
+      color: var(--azul-astur);
+      font-weight: 600;
+      font-size: 14px;
+    }
+    
+    input[type="text"], input[type="number"] {
+      width: 100%;
+      padding: 12px;
+      border: 2px solid #DCE1E7;
+      border-radius: 6px;
+      box-sizing: border-box;
+      font-size: 15px;
+      transition: border-color 0.3s ease;
+    }
+    
+    input[type="text"]:focus, input[type="number"]:focus {
+      border-color: var(--azul-astur);
+      outline: none;
+    }
+    
+    button {
+      background-color: var(--azul-astur);
+      color: white;
+      border: none;
+      width: 100%;
+      padding: 14px;
+      font-size: 16px;
+      font-weight: bold;
+      border-radius: 6px;
+      cursor: pointer;
+      transition: background-color 0.3s ease;
+      box-shadow: 0 4px 6px rgba(0,43,92,0.2);
+    }
+    
+    button:hover {
+      background-color: #001A38;
+    }
+    
+    button:disabled {
+      background-color: #a0b0c0;
+      cursor: not-allowed;
+    }
+    
+    #mensaje {
+      margin-top: 15px;
+      padding: 12px;
+      border-radius: 6px;
+      text-align: center;
+      font-size: 14px;
+      display: none;
+    }
+    
+    .exito {
+      background-color: #D4EDDA;
+      color: #155724;
+      border: 1px solid #C3E6CB;
+    }
+    
+    .error {
+      background-color: #F8D7DA;
+      color: #721C24;
+      border: 1px solid #F5C6CB;
+    }
+  </style>
+</head>
+<body>
+
+<div class="container">
+  <div class="header">
+    <h1>Gimnasio Asturiano</h1>
+    <p>Control de Acceso - Registro de Incidencias</p>
+    <div class="divider"></div>
+  </div>
+  
+  <form id="formAcceso" onsubmit="enviarDatos(event)">
+    <div class="form-group">
+      <label for="nombre">Nombre</label>
+      <input type="text" id="nombre" placeholder="Ej. Juan" required>
+    </div>
+    
+    <div class="form-group">
+      <label for="apellido">Apellido</label>
+      <input type="text" id="apellido" placeholder="Ej. Pérez" required>
+    </div>
+    
+    <div class="form-group">
+      <label for="dni">DNI / Documento</label>
+      <input type="text" id="dni" placeholder="Ej. 12345678" required>
+    </div>
+    
+    <button type="submit" id="btnEnviar">Registrar e Informar</button>
+  </form>
+  
+  <div id="mensaje"></div>
+</div>
+
+<script>
+  function enviarDatos(event) {
+    event.preventDefault(); // Previene que la página se recargue
+    
+    var nombre = document.getElementById('nombre').value.trim();
+    var apellido = document.getElementById('apellido').value.trim();
+    var dni = document.getElementById('dni').value.trim();
+    var btn = document.getElementById('btnEnviar');
+    var divMensaje = document.getElementById('mensaje');
+    
+    // Deshabilitar botón mientras procesa
+    btn.disabled = true;
+    btn.innerText = "Enviando...";
+    
+    // Llamada al backend en Google Apps Script
+    google.script.run
+      .withSuccessHandler(function(respuesta) {
+        divMensaje.className = "exito";
+        divMensaje.innerText = "Registro guardado. Correo de aviso enviado.";
+        divMensaje.style.display = "block";
+        
+        // Limpiar formulario
+        document.getElementById('formAcceso').reset();
+        
+        // Habilitar botón de nuevo
+        btn.disabled = false;
+        btn.innerText = "Registrar e Informar";
+      })
+      .withFailureHandler(function(error) {
+        divMensaje.className = "error";
+        divMensaje.innerText = "Hubo un problema al registrar.";
+        divMensaje.style.display = "block";
+        
+        btn.disabled = false;
+        btn.innerText = "Registrar e Informar";
+      })
+      .registrarUsuario(nombre, apellido, dni);
+  }
+</script>
+
+</body>
+</html>
